@@ -109,6 +109,25 @@ class UDPTracer:
         {"destination": "example.com", "dest_ip": "93.184.215.14",
          "reached": False, "hops": [{"ttl":1,"probes":[...]}]}
         """
+        
+        dest_ip = socket.gethostbyname(destination)
+
+        result = {
+        "destination": destination,
+        "dest_ip": dest_ip,
+        "reached": False,
+        "hops": []
+        }
+
+        for ttl in range(1, self.max_hops + 1):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(self.timeout)
+            configure_probe_socket(sock, ttl)
+            probes_info = []
+            for probe in range(self.probes_per_hop):
+                
+                
+        
         # TODO 3: implement this function.
         raise NotImplementedError("TODO 3: trace_destination")
 
