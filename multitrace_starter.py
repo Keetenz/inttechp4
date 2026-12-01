@@ -52,7 +52,6 @@ def parse_icmp_error(ancdata):
     return None
     
     # TODO 2: complete the function.
-    raise NotImplementedError("TODO 2: parse_icmp_error")
 
 class UDPTracer:
     """Send unprivileged UDP probes and read Linux ICMP socket error queue."""
