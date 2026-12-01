@@ -41,6 +41,16 @@ def parse_icmp_error(ancdata):
     Return {'ip': IPv4, 'icmp_type': int, 'icmp_code': int}, or None.
     See `man 7 ip` and `man 7 recvmsg`. Only accept ICMP-origin errors.
     """
+
+    for cmsg_level, cmsg_type, cmsg_data in ancdata:
+        if cmsg_level == socket.IPPROTO_IP and cmsg_type == socket.IP_RECVERR:
+            ee_errno, ee_origin, ee_type, ee_code, ee_pad, ee_info, ee_data = struct.unpack("IBBBBII", cmsg_data[:16])
+            if ee_origin == socket.SO_EE_ORIGIN_ICMP:
+                ip_str = socket.inet_ntoa(cmsg_data[20:24])
+                return {'ip': ip_str, 'icmp_type': ee_type, 'icmp_code': ee_code}
+            
+    return None
+    
     # TODO 2: complete the function.
     raise NotImplementedError("TODO 2: parse_icmp_error")
 
