@@ -206,6 +206,31 @@ def compare_destinations(left, right):
     Prefix counts consecutive hops 1..N with nonempty IDENTICAL IP sets.
     Missing replies are UNKNOWN, not a confirmed routing difference.
     """
+    shared_count = 0
+    first_difference = None
+    matching = True
+    
+    for l, r in zip(left["hops"], right["hops"]):
+        l_ips = {p["ip"] for p in l["probes"] if p is not None}
+        r_ips = {p["ip"] for p in r["probes"] if p is not None}
+
+        if l_ips == r_ips and l_ips:
+            if matching:
+                shared_count += 1
+        elif not l_ips or not r_ips:
+            matching = False
+        else:
+          matching = False
+          if first_difference is None:
+            first_difference = l["ttl"]
+
+    return {
+        "shared_prefix_length": shared_count,
+        "first_difference_ttl": first_difference
+    }
+
+
+    
     # TODO 5: complete the function.
     raise NotImplementedError("TODO 5: compare_destinations")
 
