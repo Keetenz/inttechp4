@@ -120,12 +120,42 @@ class UDPTracer:
         }
 
         for ttl in range(1, self.max_hops + 1):
+            
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             sock.settimeout(self.timeout)
             configure_probe_socket(sock, ttl)
             probes_info = []
-            for probe in range(self.probes_per_hop):
-                
+            
+            for _ in range(self.probes_per_hop):
+                t0 = time.perf_counter()
+                sock.sendto(b"", (dest_ip, self.port))
+                try:
+                    _, ancdata, _, _ = sock.recvmsg(1024, 1024, socket.MSG_ERRQUEUE)
+                    rtt = time.perf_counter() - t0
+                    info = parse_icmp_error(ancdata)
+                    if info:
+                        info["rtt"] = rtt
+                        probes_info.append(info)
+                    else:
+                        probes_info.append(None)
+                except (socket.timeout, TimeoutError, OSError):
+                    probes_info.append(None)
+                    
+            result["hops"].append({"ttl": ttl, "probes": probes_info})
+
+            reached_target = False
+            for p in probes_info:
+                if p and p.get("ip") == dest_ip and p.get("icmp_type") == 3 and p.get("icmp_code") == 3:
+                    reached_target = True
+                    break
+
+            sock.close()
+
+            if reached_target:
+                result["reached"] = True
+                break
+
+        return result
                 
         
         # TODO 3: implement this function.
