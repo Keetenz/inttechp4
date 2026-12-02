@@ -156,11 +156,7 @@ class UDPTracer:
                 break
 
         return result
-                
-        
-        # TODO 3: implement this function.
-        raise NotImplementedError("TODO 3: trace_destination")
-
+            
 
 def summarize_hop(hop):
     """TODO 4: Unique IPs, reply rate, min / median / max RTT.
