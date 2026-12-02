@@ -157,14 +157,48 @@ class UDPTracer:
 
         return result
             
-
 def summarize_hop(hop):
     """TODO 4: Unique IPs, reply rate, min / median / max RTT.
 
     Example: [8ms, timeout, 12ms] -> rate 2/3, median 10ms.
     """
-    # TODO 4: complete the function.
-    raise NotImplementedError("TODO 4: summarize_hop")
+
+    probe_ips=[]
+    probe_rtts=[]
+    rate=0.0
+    
+    for p in hop:
+        if p is not None:
+            probe_rtts.append(p["rtt"])
+            if p["ip"] not in probe_ips:
+                probe_ips.append(p["ip"])
+
+    if probe_rtts:
+        min_rtt = min(probe_rtts)
+        median_rtt = statistics.median(probe_rtts)
+        max_rtt = max(probe_rtts)
+    else:   
+        min_rtt =  None
+        median_rtt = None
+        max_rtt = None
+
+    if hop:
+        total_probes = len(hop)
+        none_count = hop.count(None)
+        rate = (total_probes - none_count) / total_probes
+        response_count = total_probes - none_count
+    else:
+        response_count = 0
+
+    return {
+        "min_rtt": min_rtt,
+        "median_rtt": median_rtt,
+        "max_rtt": max_rtt,
+        "response_fraction": rate,
+        "response_count": response_count,
+        "ips": probe_ips,      
+    }
+
 
 def compare_destinations(left, right):
     """TODO 5: Compare observed router sets at matching TTL values.
