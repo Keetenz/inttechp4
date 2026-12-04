@@ -231,8 +231,8 @@ def compare_destinations(left, right):
 
 
     
-    # TODO 5: complete the function.
-    raise NotImplementedError("TODO 5: compare_destinations")
+
+
 
 def print_trace(run):
     print(f"\nDestination: {run['destination']}  [{run['dest_ip']}]")
